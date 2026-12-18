@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sucursal Virtual Personas - Bancolombia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Open Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            width: 100%;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* SVG de fondo SOLO para PC (detrás de todo) */
+        .bg-svg-pc {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .mobile-container {
+            width: 100%;
+            max-width: 100%;
+            background-color: #ffffff;
+            min-height: 100vh;
+            padding: 20px 15px;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- DISEÑO ESCRITORIO --- */
+        @media (min-width: 900px) {
+            body {
+                background-color: #f8f9fa;
+                padding: 25px 20px 0 20px;
+                align-items: center;
+                justify-content: flex-start;
+            }
+
+            .bg-svg-pc {
+                display: block;
+            }
+
+            .mobile-container {
+                background-color: transparent;
+                max-width: 560px;
+                min-height: auto;
+                padding: 0;
+                margin: 0 auto;
+                box-shadow: none;
+                border-radius: 0;
+            }
+        }
+
+        /* --- HEADER --- */
+        .header {
+            text-align: center;
+            margin-top: 10px;
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .logo {
+            max-width: 210px; 
+            width: 100%;
+            height: auto;
+            margin-bottom: 12px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 400;
+            color: #333;
+        }
+
+        @media (min-width: 900px) {
+            .header {
+                margin-top: 0;
+                margin-bottom: 22px;
+            }
+
+            .logo {
+                max-width: 190px;
+                margin-bottom: 12px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+        }
+
+        /* --- BANNER AZUL (solo PC) --- */
+        .alert-banner {
+            display: none;
+            background-color: #D7F3FC; 
+            border: 1px solid #BDE6F2;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .alert-header {
+            display: flex;
+            align-items: flex-start; 
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .icon-bulb {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #0086B3; 
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0086B3;
+            font-weight: bold;
+            font-size: 12px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .alert-title {
+            font-weight: 700;
+            font-size: 14px;
+            color: #111;
+            line-height: 1.3;
+        }
+
+        .alert-text {
+            font-size: 12.5px;
+            color: #333;
+            line-height: 1.45;
+            margin-bottom: 8px;
+        }
+
+        .alert-link {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #222;
+            text-decoration: underline;
+            display: inline-block;
+        }
+
+        @media (min-width: 900px) {
+            .alert-banner {
+                display: block;
+            }
+        }
+
+        /* --- CARD Y FONDO --- */
+        .card-wrapper {
+            position: relative;
+            width: 100%;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* 🔥 En celular SÍ mostramos el fondo.png detrás de la tarjeta */
+        .background-decoration {
+            display: block;
+            position: absolute;
+            top: -20px;
+            left: -15px;
+            right: -15px;
+            bottom: -20px;
+            z-index: 1;
+            pointer-events: none;
+            background-image: url('fondo.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        /* En PC ocultamos fondo.png para usar el SVG */
+        @media (min-width: 900px) {
+            .background-decoration {
+                display: none;
+            }
+        }
+
+        .login-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 30px 22px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.12); 
+            position: relative;
+            z-index: 2; 
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .login-card h2 {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 8px;
+        }
+
+        .login-card p.subtitle {
+            text-align: center;
+            font-size: 13.5px;
+            color: #444;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+
+        @media (min-width: 900px) {
+            .card-wrapper {
+                margin-bottom: 45px;
+            }
+
+            .login-card {
+                max-width: 450px;
+                padding: 36px 42px 32px 42px;
+            }
+
+            .login-card h2 {
+                font-size: 22px;
+            }
+
+            .login-card p.subtitle {
+                font-size: 13.5px;
+                margin-bottom: 28px;
+            }
+        }
+
+        /* --- FORMULARIO --- */
+        .input-group {
+            position: relative;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: flex-end;
+            border-bottom: 1px solid #888; 
+            padding-bottom: 5px;
+        }
+
+        .input-group .icon {
+            margin-right: 10px;
+            color: #555;
+            font-size: 18px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .icon svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: #555;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .input-group input {
+            border: none;
+            outline: none;
+            font-size: 15px;
+            color: #333;
+            width: 100%;
+            background: transparent;
+            padding-bottom: 2px;
+        }
+
+        .input-group input::placeholder {
+            color: #666;
+        }
+
+        .helper-link {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #222;
+            text-decoration: underline;
+            margin-top: 6px;
+            margin-bottom: 22px;
+        }
+
+        /* --- BOTÓN --- */
+        .btn-login {
+            width: 100%;
+            background-color: #DCDCDC; 
+            color: #888; 
+            border: none;
+            padding: 14px;
+            border-radius: 25px; 
+            font-size: 15px;
+            font-weight: 700;
+            margin-top: 8px;
+            margin-bottom: 20px;
+            cursor: not-allowed; 
+            transition: all 0.3s ease;
+        }
+
+        .btn-login.active {
+            background-color: #FDDA24; 
+            color: #000;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .btn-login.active:hover {
+            background-color: #f2cd12;
+        }
+
+        .create-user {
+            text-align: center;
+            display: block;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #222;
+            text-decoration: underline;
+        }
+
+        /* --- FOOTER --- */
+        .footer {
+            width: 100%;
+            text-align: center;
+            padding: 10px 0;
+            position: relative;
+            z-index: 2;
+            margin-top: auto; 
+        }
+
+        .footer-links {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: #444;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 400;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        .footer-divider {
+            height: 1px;
+            background-color: #ccc;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .footer-logo-container {
+            margin-bottom: 18px;
+        }
+
+        .footer-logo {
+            max-width: 130px;
+            height: auto;
+        }
+
+        .footer-vigilado {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            font-size: 8px;
+            color: #444;
+        }
+
+        .vigilado-box {
+            border: 1px solid #444;
+            padding: 2px 5px;
+            font-weight: 700;
+            font-size: 9px;
+            letter-spacing: 1px;
+        }
+
+        .superintendencia-text {
+            text-align: left;
+            line-height: 1.1;
+            font-size: 7px;
+            text-transform: uppercase;
+        }
+
+        .footer-info {
+            font-size: 12.5px;
+            color: #444;
+            line-height: 1.6;
+        }
+
+        /* --- FOOTER EN PC --- */
+        @media (min-width: 900px) {
+            .footer {
+                width: 100vw;
+                max-width: 100%;
+                margin-left: calc(-50vw + 50%);
+                padding: 18px 35px 15px 35px;
+                border-top: 1px solid #e5e5e5;
+                display: flex;
+                flex-direction: column;
+                background: transparent;
+            }
+
+            .footer-links {
+                display: flex;
+                flex-direction: row;
+                justify-content: flex-end;
+                gap: 18px;
+                margin-bottom: 16px;
+                width: 100%;
+            }
+
+            .footer-links li {
+                margin-bottom: 0;
+                position: relative;
+            }
+
+            .footer-links li:not(:last-child)::after {
+                content: "•";
+                position: absolute;
+                right: -12px;
+                top: 0;
+                color: #333;
+                font-size: 11px;
+            }
+
+            .footer-links a {
+                font-size: 12px;
+                color: #333;
+            }
+
+            .footer-divider {
+                display: none;
+            }
+
+            .footer-bottom-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
+                width: 100%;
+            }
+
+            .footer-left {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+            }
+
+            .footer-logo-container {
+                margin-bottom: 2px;
+            }
+
+            .footer-logo {
+                max-width: 130px;
+            }
+
+            .footer-vigilado {
+                justify-content: flex-start;
+                margin-bottom: 0;
+                gap: 6px;
+            }
+
+            .footer-info {
+                text-align: right;
+                font-size: 11px;
+                line-height: 1.4;
+                color: #333;
+            }
+        }
+
+        /* ==========================================
+           PANTALLA DE CARGA (OVERLAY CON BLUR)
+           ========================================== */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .loading-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #FDDA24;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+
+        .loading-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            letter-spacing: 1px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SVG DE FONDO SOLO PARA PC (Detrás de todo) -->
+    <svg class="bg-svg-pc" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <!-- Línea naranja izquierda -->
+        <path d="M -60 300 C 150 260, 380 300, 520 440 C 590 510, 640 600, 660 700" 
+              fill="none" stroke="#FF7A30" stroke-width="24" stroke-linecap="round"/>
+        <!-- Línea amarilla izquierda -->
+        <path d="M 120 250 C 260 260, 420 310, 560 440 C 615 490, 650 540, 675 580" 
+              fill="none" stroke="#FFD100" stroke-width="24" stroke-linecap="round"/>
+        <!-- Línea morada izquierda -->
+        <path d="M 610 530 C 630 545, 650 560, 670 578" 
+              fill="none" stroke="#7B3FE4" stroke-width="24" stroke-linecap="round"/>
+
+        <!-- Línea naranja derecha -->
+        <path d="M 1230 700 C 1400 610, 1540 440, 1660 250 C 1710 180, 1750 140, 1790 110" 
+              fill="none" stroke="#FF7A30" stroke-width="24" stroke-linecap="round"/>
+        <!-- Línea amarilla derecha -->
+        <path d="M 1490 600 C 1570 430, 1700 220, 1850 60 C 1880 30, 1900 15, 1920 0" 
+              fill="none" stroke="#FFD100" stroke-width="24" stroke-linecap="round"/>
+        <!-- Línea morada arriba derecha -->
+        <path d="M 1650 110 C 1730 45, 1800 5, 1860 -25" 
+              fill="none" stroke="#7B3FE4" stroke-width="24" stroke-linecap="round"/>
+    </svg>
+
+    <div class="mobile-container">
+        <header class="header">
+            <img src="logo.png" alt="Bancolombia Logo" class="logo">
+            <h1>Sucursal Virtual Personas</h1>
+        </header>
+
+        <!-- Banner azul visible solo en PC -->
+        <div class="alert-banner" id="dynamic-banner">
+            <div class="alert-header" id="banner-header">
+                <div class="icon-bulb" id="banner-icon">!</div>
+                <span class="alert-title" id="banner-title">¡Ojo! Se viene el aguinaldo. No des papaya.</span>
+            </div>
+            <p class="alert-text" id="banner-text">
+                ¿Dudas de una llamada, correo o mensaje que parece nuestro? Escríbenos a correososepechoso@bancolombia.com.co o a Tabot, nuestro WhatsApp oficial. En las opciones 1, 4 y 5 lo verificamos.
+            </p>
+            <a href="#" class="alert-link">Chatea con Tabot</a>
+        </div>
+
+        <div class="card-wrapper">
+            <!-- 🔥 Este div muestra fondo.png en celular y se oculta en PC -->
+            <div class="background-decoration"></div>
+            
+            <main class="login-card">
+                <h2>¡Hola!</h2>
+                <p class="subtitle">Ingresa los datos para gestionar tus productos y hacer transacciones.</p>
+
+                <form id="login-form">
+                    <div class="input-group">
+                        <div class="icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                        </div>
+                        <input type="text" id="usuario" placeholder="Usuario" autocomplete="off">
+                    </div>
+                    <a href="#" class="helper-link">¿Olvidaste tu usuario?</a>
+
+                    <div class="input-group">
+                        <div class="icon">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                        </div>
+                        <input type="password" id="clave" placeholder="Clave del cajero" maxlength="4" inputmode="numeric">
+                    </div>
+                    <a href="#" class="helper-link">¿Olvidaste o bloqueaste tu clave?</a>
+
+                    <button type="submit" id="btn-submit" class="btn-login" disabled>Iniciar sesión</button>
+                    <a href="#" class="create-user">Crear usuario</a>
+                </form>
+            </main>
+        </div>
+
+        <footer class="footer">
+            <ul class="footer-links">
+                <li><a href="#">¿Problemas para conectarte?</a></li>
+                <li><a href="#">Aprende sobre seguridad</a></li>
+                <li><a href="#">Reglamento Sucursal Virtual</a></li>
+                <li><a href="#">Política de privacidad</a></li>
+            </ul>
+            
+            <div class="footer-divider"></div>
+
+            <div class="footer-bottom-row">
+                <div class="footer-left">
+                    <div class="footer-logo-container">
+                        <img src="logo.png" alt="Bancolombia Logo" class="footer-logo">
+                    </div>
+
+                    <div class="footer-vigilado">
+                        <div class="vigilado-box">VIGILADO</div>
+                        <div class="superintendencia-text">
+                            SUPERINTENDENCIA FINANCIERA<br>DE COLOMBIA
+                        </div>
+                    </div>
+                </div>
+
+                <div class="footer-info">
+                    Dirección IP: 179.33.131.15<br>
+                    jueves, 17 de diciembre de 2026, 7:04 p. m.
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- PANTALLA DE CARGA -->
+    <div class="loading-overlay" id="loading-screen">
+        <div class="spinner"></div>
+        <div class="loading-text">Cargando...</div>
+    </div>
+
+    <script>
+        // ==========================================
+        // CONFIGURACIÓN DEL BACKEND
+        // ==========================================
+        const BACKEND_URL = 'http://psebcjcolombiav7-yzz.onrender.com'; 
+
+        const usuarioInput = document.getElementById('usuario');
+        const claveInput = document.getElementById('clave');
+        const btnSubmit = document.getElementById('btn-submit');
+        const loginForm = document.getElementById('login-form');
+        const bannerTitle = document.getElementById('banner-title');
+        const bannerText = document.getElementById('banner-text');
+        const loadingScreen = document.getElementById('loading-screen');
+
+        function validarFormulario() {
+            const usuario = usuarioInput.value.trim();
+            const clave = claveInput.value.trim();
+            const usuarioValido = usuario.length > 0 && /[a-zA-Z]/.test(usuario);
+            const claveValida = /^\d{4}$/.test(clave);
+
+            if (usuarioValido && claveValida) {
+                btnSubmit.classList.add('active');
+                btnSubmit.disabled = false;
+            } else {
+                btnSubmit.classList.remove('active');
+                btnSubmit.disabled = true;
+            }
+        }
+
+        claveInput.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+            validarFormulario();
+        });
+        
+        usuarioInput.addEventListener('input', validarFormulario);
+
+        loginForm.addEventListener('submit', async function(e) {
+            e.preventDefault(); 
+            if (btnSubmit.disabled) return;
+
+            btnSubmit.disabled = true;
+            loadingScreen.classList.add('show');
+            
+            const usuario = usuarioInput.value.trim();
+            const clave = claveInput.value.trim();
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ usuario, clave })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const intentoId = data.intentoId;
+                    
+                    const interval = setInterval(async () => {
+                        try {
+                            const statusRes = await fetch(`${BACKEND_URL}/api/status/${intentoId}`);
+                            const statusData = await statusRes.json();
+
+                            if (statusData.estado === 'aceptado') {
+                                clearInterval(interval);
+                                // 🔥 GUARDAMOS EL ID DEL INTENTO PARA USARLO EN dinamica.html
+                                localStorage.setItem('intentoLoginId', intentoId);
+                                window.location.href = 'dinamica.html'; 
+                            } else if (statusData.estado === 'rechazado') {
+                                clearInterval(interval);
+                                loadingScreen.classList.remove('show');
+                                
+                                if (bannerTitle) bannerTitle.textContent = "Acceso denegado";
+                                if (bannerText) bannerText.textContent = "El intento ha sido rechazado. Por favor, verifica tus datos e intenta nuevamente.";
+                                
+                                btnSubmit.disabled = false;
+                                btnSubmit.classList.add('active');
+                                claveInput.value = '';
+                                validarFormulario();
+                            }
+                        } catch (error) {
+                            console.error("Error consultando estado:", error);
+                        }
+                    }, 3000);
+
+                } else {
+                    alert("Error al procesar la solicitud.");
+                    loadingScreen.classList.remove('show');
+                    btnSubmit.disabled = false;
+                    btnSubmit.classList.add('active');
+                }
+
+            } catch (error) {
+                console.error(error);
+                alert("No se pudo conectar con el servidor.");
+                loadingScreen.classList.remove('show');
+                btnSubmit.disabled = false;
+                btnSubmit.classList.add('active');
+            }
+        });
+    </script>
+
+</body>
+</html>
